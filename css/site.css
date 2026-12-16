@@ -296,14 +296,14 @@ body.page {
     0 0 18px rgba(150, 200, 255, 0.55);
 }
 
-/* Section links on every subpage. The current page gets the pushpin. */
+/* Section links on every subpage. The current page stays underlined. */
 .site-nav ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 2em;               /* room for the pushpin between items */
+  column-gap: 1.5em;
   row-gap: 0.2em;
   font-size: clamp(20px, 1.9vw, 30px);
 }
@@ -328,23 +328,12 @@ body.page {
 }
 .site-nav a[aria-current="page"] {
   color: #fff;
-  text-decoration-line: none;
-}
-.site-nav a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  right: calc(100% + 0.2em);
-  top: 0.42em;
-  width: 1.1em;
-  height: 0.467em;
-  background: url("../assets/selector.webp") center / contain no-repeat;
+  text-decoration-line: underline;
 }
 @media (max-width: 700px) {
   .page-header { flex-wrap: wrap; row-gap: 14px; }
   .site-nav { width: 100%; }
   .site-nav ul { column-gap: 1em; font-size: 18px; }
-  .site-nav a[aria-current="page"] { text-decoration-line: underline; }
-  .site-nav a[aria-current="page"]::before { display: none; }
 }
 
 .page-title {
