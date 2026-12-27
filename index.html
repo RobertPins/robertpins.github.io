@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Robert Pins</title>
   <meta name="description" content="Comedy writing, sketches, short films and cinematography by Robert Pins.">
-  <meta name="theme-color" content="#05112b">
+  <meta name="theme-color" content="#000000">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Robert Pins">
@@ -19,7 +19,8 @@
 
   <link rel="preload" href="fonts/NeueHaasDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/NeueHaasDisplay-XThin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=13">
+  <link rel="stylesheet" href="css/site.css?v=14">
+  <script src="js/crt.js?v=14" defer></script>
 
   <!-- Power-on animation: once per visit, and only with JavaScript on -->
   <script>
@@ -30,17 +31,12 @@
       }
     } catch (e) {}
   </script>
-  <script src="js/menu.js?v=13" defer></script>
+  <script src="js/menu.js?v=14" defer></script>
 </head>
 <body class="home">
 
   <div class="screen">
-    <div class="backdrop" aria-hidden="true">
-      <picture>
-        <source srcset="assets/background.avif" type="image/avif">
-        <img src="assets/background.webp" alt="" width="1920" height="1080">
-      </picture>
-    </div>
+    <div class="backdrop" aria-hidden="true"><canvas class="crt-back"></canvas></div>
 
     <main class="stage">
       <picture>
@@ -64,5 +60,6 @@
     </main>
   </div>
 
+  <canvas class="crt-front" aria-hidden="true"></canvas>
 </body>
 </html>

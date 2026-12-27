@@ -5,22 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Contact | Robert Pins</title>
   <meta name="description" content="Email robert@robertpins.com">
-  <meta name="theme-color" content="#05112b">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/icon-96.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="fonts/NeueHaasDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/NeueHaasDisplay-XThin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=13">
+  <link rel="stylesheet" href="css/site.css?v=14">
+  <script src="js/crt.js?v=14" defer></script>
 </head>
 <body class="page">
 
-  <div class="backdrop" aria-hidden="true">
-    <picture>
-      <source srcset="assets/background.avif" type="image/avif">
-      <img src="assets/background.webp" alt="" width="1920" height="1080">
-    </picture>
-  </div>
+  <div class="backdrop" aria-hidden="true"><canvas class="crt-back"></canvas></div>
 
   <div class="page-wrap">
     <header class="page-header">
@@ -41,5 +37,6 @@
     </main>
   </div>
 
+  <canvas class="crt-front" aria-hidden="true"></canvas>
 </body>
 </html>
