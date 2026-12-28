@@ -75,7 +75,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(ellipse at 50% 35%, #3a3396 20%, #2c258f 55%, #15106a 100%);
+  background: linear-gradient(to bottom, #000000, #0040ff);
 }
 .backdrop img {
   width: 100%;
