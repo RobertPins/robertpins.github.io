@@ -1,6 +1,6 @@
 /* ==========================================================
    robertpins.com
-   The homepage is a fixed 1920×1080 composition (the Photoshop
+   The homepage is a fixed 1800×1080 composition (the Photoshop
    artboard). Every position and size is written in artboard
    pixels and multiplied by --u, so the whole menu scales as one
    picture to fit any window. Phones in portrait get their own
@@ -11,6 +11,12 @@
   font-family: "NHD Bold";
   src: url("../fonts/NeueHaasDisplay-Bold.woff2") format("woff2");
   font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Garamond";
+  src: url("../fonts/AppleGaramond.woff2") format("woff2");
+  font-weight: 400;
   font-display: block;
 }
 @font-face {
@@ -37,10 +43,10 @@
   --cyan-fringe: rgba(0, 220, 255, 0.75);
 
   /* one artboard pixel, as a length */
-  --u: min(100vw / 1920, 100vh / 1080);
+  --u: min(100vw / 1800, 100vh / 1080);
 }
 @supports (height: 100svh) {
-  :root { --u: min(100vw / 1920, 100svh / 1080); }
+  :root { --u: min(100vw / 1800, 100svh / 1080); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,7 +75,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(to bottom, #0C0C83 45%, #AAC2FF);
+  background: radial-gradient(ellipse at 50% 35%, #3a3396 20%, #2c258f 55%, #15106a 100%);
 }
 .backdrop img {
   width: 100%;
@@ -140,62 +146,51 @@ body.home {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(1920 * var(--u));
+  width: calc(1800 * var(--u));
   height: calc(1080 * var(--u));
   translate: -50% -50%;
   z-index: 1;
 }
 
-.pin {
+/* Logo artwork (assets/logo.*): centred, top at y=139,
+   922px wide on the 1800x1080 artboard, as in the mockup. */
+.logo {
   position: absolute;
-  left: calc(223 * var(--u));
-  top: calc(295 * var(--u));
-  width: calc(637 * var(--u));
+  left: 50%;
+  top: calc(139 * var(--u));
+  width: calc(922 * var(--u));
   height: auto;
+  translate: -50% 0;
+  margin: 0;
+  line-height: 0;
+}
+.logo img {
   display: block;
+  width: 100%;
+  height: auto;
   user-select: none;
 }
 
-/* "robertpins": 193px Bold, condensed to 96%, tracked tight.
-   Positioned so the baseline sits at y=605 and the ink starts
-   at x=156, as in the mockup. */
-.name {
-  position: absolute;
-  left: calc(148.8 * var(--u));
-  top: calc(447.1 * var(--u));
-  margin: 0;
-  font-family: "NHD Bold", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
-  font-size: calc(193 * var(--u));
-  line-height: 1;
-  letter-spacing: -0.063em;
-  white-space: nowrap;
-  transform: scaleX(0.96);
-  transform-origin: 0 0;
-  color: var(--ink);
-}
-.gap { margin-left: 0.07em; }   /* the extra space between "robert" and "pins" */
-
-/* Menu: 84px XThin, 100px line pitch, ink starting at x≈1200,
-   first baseline at y=362. */
+/* Menu: 92px Apple Garamond, tracked tight, 104px line pitch,
+   centred, first baseline at y=512. */
 .menu {
   position: absolute;
-  left: calc(1199 * var(--u));
-  top: calc(335.3 * var(--u));     /* 4 items, centred on the name */
+  left: 0;
+  right: 0;
+  top: calc(428.6 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: center;
 }
 .menu a {
   position: relative;
-  display: block;
-  width: max-content;
-  font-family: "NHD XThin", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 200;
-  font-size: calc(84 * var(--u));
-  line-height: calc(100 * var(--u));
+  display: inline-block;
+  font-family: "Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: calc(92 * var(--u));
+  line-height: calc(104.3 * var(--u));
   letter-spacing: -0.03em;
-  -webkit-text-stroke: calc(0.5 * var(--u)) currentColor; /* matches Photoshop's slightly heavier rendering */
   color: var(--ink);
   text-decoration: none;
   outline: none;
@@ -208,7 +203,7 @@ body.home {
   content: "";
   position: absolute;
   right: calc(100% + 22 * var(--u));
-  top: calc(27 * var(--u));
+  top: calc(35 * var(--u));
   width: calc(132 * var(--u));
   height: calc(56 * var(--u));
   background: url("../assets/selector.webp") center / contain no-repeat;
@@ -227,24 +222,16 @@ body.home {
     0 0 calc(22 * var(--u)) rgba(150, 200, 255, 0.55);
   animation: tracking 0.26s steps(3) 1;
 }
-
-/* Title: same glow and wobble when you hover the name or the pin */
-.stage:has(.name:hover, .pin:hover) .name {
-  color: #fff;
-  text-shadow:
-    calc(-3 * var(--u)) 0 var(--red-fringe),
-    calc(3 * var(--u)) 0 var(--cyan-fringe),
-    0 0 calc(34 * var(--u)) rgba(150, 200, 255, 0.55);
-  animation: tracking 0.26s steps(3) 1;
-}
-.stage:has(.name:hover, .pin:hover) .pin {
-  filter: drop-shadow(0 0 calc(26 * var(--u)) rgba(150, 200, 255, 0.45));
-  animation: tracking 0.26s steps(3) 1;
-}
 .menu a:hover::before,
 .menu a:focus::before {
   opacity: 1;
   translate: 0 0;
+}
+
+/* Logo: a soft glow and the same wobble on hover */
+.logo:hover img {
+  filter: drop-shadow(0 0 calc(30 * var(--u)) rgba(150, 200, 255, 0.45));
+  animation: tracking 0.26s steps(3) 1;
 }
 @keyframes tracking {        /* brief tape-tracking wobble */
   0%   { translate: calc(7 * var(--u)) 0; }
@@ -275,9 +262,8 @@ body.home {
     width: calc(1080 * var(--u));
     height: calc(1920 * var(--u));
   }
-  .pin  { left: calc(219 * var(--u));   top: calc(355 * var(--u)); }
-  .name { left: calc(144.8 * var(--u)); top: calc(507.1 * var(--u)); }
-  .menu { left: calc(150 * var(--u));   top: calc(929.2 * var(--u)); }
+  .logo { top: calc(580 * var(--u)); width: calc(840 * var(--u)); }
+  .menu { top: calc(900 * var(--u)); }
   .menu a {
     font-size: calc(100 * var(--u));
     line-height: calc(128 * var(--u));
@@ -302,31 +288,24 @@ body.page {
 
 .page-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
 
 .wordmark {
-  font-family: "NHD Bold", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
-  font-size: clamp(32px, 4vw, 56px);
-  line-height: 1;
-  letter-spacing: -0.063em;
-  color: var(--ink);
-  text-decoration: none;
-  display: inline-block;
-  transform: scaleX(0.96);
-  transform-origin: 0 50%;
-}
-
-.wordmark:hover, .wordmark:focus-visible {
-  color: #fff;
+  display: block;
+  line-height: 0;
   outline: none;
-  text-shadow:
-    -2px 0 var(--red-fringe),
-    2px 0 var(--cyan-fringe),
-    0 0 18px rgba(150, 200, 255, 0.55);
+}
+.wordmark img {
+  display: block;
+  height: clamp(34px, 3.6vw, 54px);
+  width: auto;
+}
+.wordmark:hover img,
+.wordmark:focus-visible img {
+  filter: drop-shadow(0 0 14px rgba(150, 200, 255, 0.5));
 }
 
 /* Section links on every subpage. The current page stays underlined. */
@@ -336,21 +315,20 @@ body.page {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 1.5em;
+  column-gap: 1.3em;
   row-gap: 0.2em;
-  font-size: clamp(20px, 1.9vw, 30px);
+  font-size: clamp(22px, 2.1vw, 34px);
 }
 .site-nav a {
   position: relative;
   display: block;
-  font-family: "NHD XThin", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 200;
+  font-family: "Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 400;
   line-height: 1.19;
-  letter-spacing: -0.01em;
-  -webkit-text-stroke: 0.3px currentColor;
+  letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
 }
 .site-nav a:hover,
@@ -366,7 +344,7 @@ body.page {
 @media (max-width: 700px) {
   .page-header { flex-wrap: wrap; row-gap: 14px; }
   .site-nav { width: 100%; }
-  .site-nav ul { column-gap: 1em; font-size: 18px; }
+  .site-nav ul { column-gap: 0.9em; font-size: 20px; }
 }
 
 .page-title {
