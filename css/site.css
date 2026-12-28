@@ -33,8 +33,9 @@
 }
 
 :root {
-  --ink: #f4f4f4;           /* text colour sampled from the mockup */
-  --night: #05112b;         /* behind everything, before images load */
+  --ink: #f4f4f4;           /* text colour */
+  --ink-strong: #fff;       /* text when selected or hovered */
+  --night: #000000;         /* page colour: black, like the bezel (also tints phone browser bars) */
   --red-fringe: rgba(255, 40, 80, 0.75);
   /* dark see-through panels behind content, for busy backgrounds */
   --panel-bg: rgba(4, 7, 18, 0.82);
@@ -120,6 +121,7 @@ html, body {
   z-index: 100;
   pointer-events: none;
 }
+.crt-on .backdrop { background: #000; }       /* the canvas draws the screen; keep the edges black */
 .crt-on .backdrop::after { display: none; }   /* the canvas draws its own grain */
 .crt-on .backdrop picture { visibility: hidden; }
 .crt-on .page-wrap {                           /* keep content clear of the bezel shadow */
@@ -215,7 +217,7 @@ body.home {
 /* Selected state (mouse hover, keyboard focus, or arrow keys) */
 .menu a:hover,
 .menu a:focus {
-  color: #fff;
+  color: var(--ink-strong);
   text-shadow:
     calc(-2 * var(--u)) 0 var(--red-fringe),
     calc(2 * var(--u)) 0 var(--cyan-fringe),
@@ -333,12 +335,12 @@ body.page {
 }
 .site-nav a:hover,
 .site-nav a:focus-visible {
-  color: #fff;
+  color: var(--ink-strong);
   outline: none;
   text-decoration-line: underline;
 }
 .site-nav a[aria-current="page"] {
-  color: #fff;
+  color: var(--ink-strong);
   text-decoration-line: underline;
 }
 @media (max-width: 700px) {
@@ -366,7 +368,7 @@ body.page {
   letter-spacing: 0.005em;
 }
 .page-body a {
-  color: #fff;
+  color: var(--ink-strong);
   text-underline-offset: 0.15em;
   text-decoration-thickness: 1px;
 }
@@ -518,7 +520,7 @@ html:has(.lightbox[open]) { overflow: hidden; }   /* page doesn't scroll behind 
 .lb-close:hover, .lb-close:focus-visible,
 .lb-prev:hover, .lb-prev:focus-visible,
 .lb-next:hover, .lb-next:focus-visible {
-  color: #fff;
+  color: var(--ink-strong);
   outline: none;
   text-shadow:
     -2px 0 var(--red-fringe),
@@ -635,7 +637,7 @@ html:has(.lightbox[open]) { overflow: hidden; }   /* page doesn't scroll behind 
   font-weight: 200;
   font-size: clamp(26px, 2.2vw, 34px);
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--ink-strong);
   text-shadow:
     -1.5px 0 var(--red-fringe),
     1.5px 0 var(--cyan-fringe),
@@ -691,7 +693,7 @@ html:has(.lightbox[open]) { overflow: hidden; }   /* page doesn't scroll behind 
 }
 .video-card:hover .card-title,
 .video-card:focus-visible .card-title {
-  color: #fff;
+  color: var(--ink-strong);
   text-shadow:
     -1.5px 0 var(--red-fringe),
     1.5px 0 var(--cyan-fringe),
