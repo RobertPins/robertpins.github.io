@@ -16,7 +16,7 @@
   });
 
   // Hovering the title clears the menu selection, so only one thing glows.
-  document.querySelectorAll(".name, .pin").forEach(function (el) {
+  document.querySelectorAll(".logo").forEach(function (el) {
     el.addEventListener("mouseenter", function () {
       if (links.indexOf(document.activeElement) !== -1) {
         document.activeElement.blur();

@@ -8,10 +8,11 @@
     curve: 0.025,        // how far the screen edges bow outward
     grain: 0.075,        // grain strength
     grainFps: 24,        // grain refresh rate; 0 = still grain
-    vignette: 1.15,      // edge darkening
-    top: "#0C0C83",      // gradient, top of the screen
-    bottom: "#AAC2FF",   // gradient, bottom of the screen
-    blend: 2.5,          // >1 keeps the dark top longer
+    vignette: 0.85,      // edge darkening
+    top: "#2C258F",      // gradient, top of the screen (same as bottom = solid colour)
+    bottom: "#2C258F",   // gradient, bottom of the screen
+    blend: 1.0,          // >1 keeps the top colour longer
+    glow: 1.0,           // soft brighter haze behind the logo and menu
     image: null          // optional background picture instead of the gradient
   };
   var bgImg = document.querySelector(".backdrop img");
@@ -56,6 +57,7 @@
     "uniform vec3 topCol;" +
     "uniform vec3 botCol;" +
     "uniform float blend;" +
+    "uniform float glow;" +
     "float hash(vec2 p){" +
     "  vec3 p3 = fract(vec3(p.xyx) * 0.1031);" +
     "  p3 += dot(p3, p3.yzx + 33.33);" +
@@ -76,7 +78,9 @@
     "  } else {" +
     // vertical gradient, bent by the same bulge so it follows the glass
     "    float t = pow(clamp(0.5 - q.y * 0.5, 0.0, 1.0), blend);" +
-    "    col = mix(topCol, botCol, t) * (1.0 - 0.55 * fall);" +
+    "    vec2 g = (p - vec2(0.0, 0.42)) * vec2(0.8, 1.1);" +
+    "    vec3 haze = vec3(0.08, 0.08, 0.03) * glow * exp(-dot(g, g) / 0.35);" +
+    "    col = (mix(topCol, botCol, t) + haze) * (1.0 - 0.55 * fall);" +
     "  }" +
     "  float n = hash(gl_FragCoord.xy + floor(time) * vec2(37.0, 17.0)) - 0.5;" +
     "  col += n * grain;" +
@@ -119,7 +123,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var u = {};
-    ["res", "curve", "margin", "radius", "time", "grain", "vignette", "dpr", "useTex", "texSize", "tex", "topCol", "botCol", "blend"].forEach(function (n) {
+    ["res", "curve", "margin", "radius", "time", "grain", "vignette", "dpr", "useTex", "texSize", "tex", "topCol", "botCol", "blend", "glow"].forEach(function (n) {
       u[n] = gl.getUniformLocation(prog, n);
     });
     return { gl: gl, u: u, canvas: canvas };
@@ -202,6 +206,7 @@
     gl.uniform3fv(u.topCol, rgb(SETTINGS.top));
     gl.uniform3fv(u.botCol, rgb(SETTINGS.bottom));
     gl.uniform1f(u.blend, SETTINGS.blend);
+    gl.uniform1f(u.glow, SETTINGS.glow);
     gl.uniform2f(u.texSize, texW, texH);
     gl.uniform1i(u.tex, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
