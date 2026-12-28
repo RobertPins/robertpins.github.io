@@ -76,7 +76,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: linear-gradient(to bottom, #000000, #0040ff);
+  background: linear-gradient(to bottom, #000000, #000aff);
 }
 .backdrop img {
   width: 100%;
@@ -129,6 +129,122 @@ html, body {
   padding-left: clamp(28px, 6vw, 112px);
   padding-right: clamp(28px, 6vw, 112px);
 }
+
+/* ---------- "On the screen" text treatment ----------
+   Makes text look lit from inside the tube rather than laid on the glass.
+   Every effect is off at 0; the values live on :root. */
+:root {
+  --fx-fringe: 0px;                      /* red/blue colour fringe */
+  --fx-bloom: 7px;                       /* glow radius */
+  --fx-bloom-color: rgba(244, 244, 244, 0.45);
+  --fx-soft: 0px;                        /* slight softness: a tight halo, not a blur */
+  --fx-soft-color: rgba(244, 244, 244, 0);
+  --fx-grain: 0;                         /* grain over text */
+}
+.menu a,
+.site-nav a,
+.page-title,
+.blurb,
+.section-title,
+.card-title,
+.card-logline,
+.page-body {
+  text-shadow:
+    calc(-1 * var(--fx-fringe)) 0 rgba(255, 40, 80, 0.45),
+    var(--fx-fringe) 0 rgba(0, 220, 255, 0.45),
+    0 0 var(--fx-soft) var(--fx-soft-color),
+    0 0 var(--fx-bloom) var(--fx-bloom-color);
+}
+.logo img,
+.wordmark img {
+  filter:
+    drop-shadow(calc(-1 * var(--fx-fringe)) 0 0 rgba(255, 40, 80, 0.45))
+    drop-shadow(var(--fx-fringe) 0 0 rgba(0, 220, 255, 0.45))
+    drop-shadow(0 0 var(--fx-soft) var(--fx-soft-color))
+    drop-shadow(0 0 var(--fx-bloom) var(--fx-bloom-color));
+}
+
+/* Grain over the text: sits under the bezel, above the page.
+   Stills and video thumbnails are lifted above it so they stay clean. */
+.crt-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  pointer-events: none;
+  background: url("../assets/grain.webp") 0 0 / 256px 256px;
+  mix-blend-mode: overlay;
+  opacity: var(--fx-grain);
+  animation: grain-shift 1s steps(24) infinite;
+}
+.crt-grain[hidden] { display: none; }
+@keyframes grain-shift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 4093px 2711px; }
+}
+.stills,
+.video-grid {
+  position: relative;
+  z-index: 99;
+}
+
+/* ---------- VHS layer ----------
+   .vhs-wrap holds the background and the page and is run through the
+   #vhs SVG filter. The page scrolls inside .vhs-scroll. Stills and video
+   thumbnails get clean copies in .clean-layer (js/vhs.js). */
+.vhs-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+.vhs-wrap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  filter: url(#vhs);
+}
+.vhs-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  outline: none;
+}
+body.home .vhs-scroll { overflow: hidden; }
+
+.clean-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  overflow: hidden;
+}
+.clean-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+.clean-copy {
+  position: absolute !important;
+  margin: 0;
+}
+.vhs-clean .vhs-wrap .still,
+.vhs-clean .vhs-wrap .video-card .thumb {
+  opacity: 0;                  /* still clickable; the clean copy shows instead */
+}
+.clean-copy.still.is-hover img {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+.clean-copy.thumb.is-hover { filter: brightness(1.1); }
+.clean-copy.thumb.is-hover .thumb-play { opacity: 1; }
 
 /* ==========================================================
    HOMEPAGE
