@@ -5,13 +5,13 @@
 
 (function () {
   var SETTINGS = {
-    curve: 0.025,        // how far the screen edges bow outward
-    grain: 0.075,        // grain strength
+    curve: 0.01,         // how far the screen edges bow outward
+    grain: 0.06,         // grain strength
     grainFps: 24,        // grain refresh rate; 0 = still grain
-    vignette: 0.85,      // edge darkening
-    top: "#2C258F",      // gradient, top of the screen (same as bottom = solid colour)
-    bottom: "#2C258F",   // gradient, bottom of the screen
-    blend: 1.0,          // >1 keeps the top colour longer
+    vignette: 1.3,       // edge darkening
+    top: "#000000",      // gradient, top of the screen (set equal to bottom for a solid colour)
+    bottom: "#0040FF",   // gradient, bottom of the screen
+    blend: 1.1,          // >1 keeps the top colour longer
     glow: 1.0,           // soft brighter haze behind the logo and menu
     image: null          // optional background picture instead of the gradient
   };
