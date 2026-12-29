@@ -5,7 +5,19 @@
 
 (function () {
   var SETTINGS = {
-    curve: 0.01,         // how far the screen edges bow outward
+    curve: 0.01,         // how far the screen edges bow outward (both directions)
+    curveSides: 0.015,   // left/right bow; null = use curve
+    curveTop: 0.02,      // top/bottom bow; null = use curve
+    corner: 1.2,         // corner roundness (1 = default)
+    bezel: 0.5,          // thickness of the black border (1 = default)
+    vigTop: 1.1,         // extra darkening at the top and bottom (1 = even)
+    edgeGlow: 0.25,      // light along the inside of the screen edge
+    glowWidth: 22,       // how far that light reaches, in pixels
+    glowTopBottom: 0.2,  // how much of it shows at the top and bottom (sides = 1)
+    glowColor: "#A08CFF",
+    rim: 0,              // red / green / violet convergence fringe on the screen edge
+    rimSpread: 1.6,      // how far apart those colour lines sit
+    edgeSoft: 4,         // how soft the screen's outer edge is, in pixels
     grain: 0.06,         // grain strength
     grainFps: 24,        // grain refresh rate; 0 = still grain
     vignette: 1.3,       // edge darkening
@@ -13,7 +25,7 @@
     bottom: "#000AFF",   // gradient, bottom of the screen
     blend: 1.1,          // >1 keeps the top colour longer
     glow: 0.3,           // soft brighter haze behind the logo and menu
-    edgeShade: 0.42,     // shadow just inside the bezel, over the content
+    edgeShade: 0.26,     // shadow just inside the bezel, over the content
     edgeWidth: 70,       // how far that shadow reaches, in pixels
     contentVignette: 0,  // broad darkening over the content toward the edges
     image: null          // optional background picture instead of the gradient
@@ -37,10 +49,10 @@
   var COMMON =
     "precision highp float;" +
     "uniform vec2 res;" +
-    "uniform float curve;" +
+    "uniform vec2 curve;" +
     "uniform float margin;" +
     "uniform float radius;" +
-    "vec2 warp(vec2 p){ return p * (1.0 + curve * dot(p, p)); }" +
+    "vec2 warp(vec2 p){ return p * (1.0 + curve * (p.yx * p.yx) + 0.35 * curve * (p * p)); }" +
     "float screenDist(vec2 frag){" +
     "  vec2 p = frag / res * 2.0 - 1.0;" +
     "  vec2 q = warp(p) * res * 0.5;" +
@@ -54,6 +66,7 @@
     "uniform float time;" +
     "uniform float grain;" +
     "uniform float vignette;" +
+    "uniform float vigTop;" +
     "uniform float useTex;" +
     "uniform vec2 texSize;" +
     "uniform sampler2D tex;" +
@@ -69,7 +82,7 @@
     "void main(){" +
     "  vec2 p = gl_FragCoord.xy / res * 2.0 - 1.0;" +
     "  vec2 q = warp(p);" +
-    "  float r = length(q * vec2(0.95, 1.0));" +
+    "  float r = length(q * vec2(0.95, vigTop));" +
     "  float fall = smoothstep(0.45, 1.35, r) * vignette;" +
     "  vec3 col;" +
     "  if (useTex > 0.5) {" +
@@ -96,16 +109,35 @@
     "uniform float edgeShade;" +
     "uniform float edgeWidth;" +
     "uniform float contentVig;" +
+    "uniform float edgeGlow;" +
+    "uniform float glowWidth;" +
+    "uniform float glowTB;" +
+    "uniform vec3 glowCol;" +
+    "uniform float rimAmt;" +
+    "uniform float rimSpread;" +
+    "uniform float edgeSoft;" +
+    "float line(float d, float at, float w){ return exp(-pow((d - at) / w, 2.0)); }" +
     "void main(){" +
     "  float d = screenDist(gl_FragCoord.xy);" +
-    "  float bezel = smoothstep(-0.75 * dpr, 0.75 * dpr, d);" +
+    "  float bezel = smoothstep(-edgeSoft * dpr, edgeSoft * dpr, d);" +
     "  float shade = smoothstep(-edgeWidth * dpr, 0.0, d) * edgeShade;" +
     "  vec2 p = gl_FragCoord.xy / res * 2.0 - 1.0;" +
     "  shade = max(shade, smoothstep(0.45, 1.45, length(warp(p))) * contentVig);" +
-    "  float rim = exp(-pow((d + 2.0 * dpr) / (1.4 * dpr), 2.0)) * 0.10;" +
     "  float a = max(bezel, shade);" +
-    "  vec3 c = vec3(rim) / max(a, 0.001);" +
-    "  gl_FragColor = vec4(c * a, a);" +
+    // faint grey glass rim (as before)
+    "  vec3 light = vec3(line(d, -2.0 * dpr, 1.4 * dpr) * 0.10) * a;" +
+    // glow hugging the inside of the edge, strongest on the left and right
+    "  float inside = 1.0 - bezel;" +
+    "  float side = mix(glowTB, 1.0, smoothstep(0.35, 0.95, abs(p.x)));" +
+    "  float g = exp(min(d, 0.0) / (glowWidth * dpr)) * side * edgeGlow * inside;" +
+    "  light += glowCol * g;" +
+    // convergence fringe: red outermost, then green, then violet
+    "  float s = rimSpread * dpr;" +
+    "  light += (vec3(0.85, 0.30, 0.06) * line(d, -1.0 * s, 1.6 * s)" +
+    "          + vec3(0.30, 0.95, 0.20) * line(d, -3.4 * s, 2.0 * s)" +
+    "          + vec3(0.70, 0.50, 1.00) * line(d, -7.0 * s, 3.5 * s)) * rimAmt * 0.5 * inside * mix(0.35, 1.0, smoothstep(0.35, 0.95, abs(p.x)));" +
+    // black bezel and shadow keep their alpha; the light is added on top
+    "  gl_FragColor = vec4(light, a);" +
     "}";
 
   function setup(canvas, frag) {
@@ -130,7 +162,7 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var u = {};
-    ["res", "curve", "margin", "radius", "time", "grain", "vignette", "dpr", "useTex", "texSize", "tex", "topCol", "botCol", "blend", "glow", "edgeShade", "edgeWidth", "contentVig"].forEach(function (n) {
+    ["res", "curve", "margin", "radius", "time", "grain", "vignette", "dpr", "useTex", "texSize", "tex", "topCol", "botCol", "blend", "glow", "edgeShade", "edgeWidth", "contentVig", "vigTop", "edgeGlow", "glowWidth", "glowTB", "glowCol", "rimAmt", "rimSpread", "edgeSoft"].forEach(function (n) {
       u[n] = gl.getUniformLocation(prog, n);
     });
     return { gl: gl, u: u, canvas: canvas };
@@ -178,8 +210,8 @@
     var small = Math.min(w, h);
     return {
       w: w, h: h,
-      margin: Math.max(6, Math.min(26, small * 0.022)),
-      radius: Math.max(18, Math.min(60, small * 0.055))
+      margin: Math.max(4, Math.min(26, small * 0.022) * SETTINGS.bezel),
+      radius: Math.max(18, Math.min(60, small * 0.055)) * SETTINGS.corner
     };
   }
 
@@ -194,7 +226,9 @@
   function uniforms(ctx, scale, px) {
     var gl = ctx.gl, u = ctx.u;
     gl.uniform2f(u.res, px[0], px[1]);
-    gl.uniform1f(u.curve, SETTINGS.curve);
+    var cx = SETTINGS.curveSides == null ? SETTINGS.curve : SETTINGS.curveSides;
+    var cy = SETTINGS.curveTop == null ? SETTINGS.curve : SETTINGS.curveTop;
+    gl.uniform2f(u.curve, cx, cy);
     gl.uniform1f(u.margin, dims.margin * scale);
     gl.uniform1f(u.radius, dims.radius * scale);
   }
@@ -209,6 +243,7 @@
     gl.uniform1f(u.time, fps > 0 ? Math.floor(t / 1000 * fps) : 0);
     gl.uniform1f(u.grain, SETTINGS.grain);
     gl.uniform1f(u.vignette, SETTINGS.vignette);
+    gl.uniform1f(u.vigTop, SETTINGS.vigTop);
     gl.uniform1f(u.useTex, texReady ? 1 : 0);
     gl.uniform3fv(u.topCol, rgb(SETTINGS.top));
     gl.uniform3fv(u.botCol, rgb(SETTINGS.bottom));
@@ -229,6 +264,13 @@
     gl.uniform1f(F.u.edgeShade, SETTINGS.edgeShade);
     gl.uniform1f(F.u.edgeWidth, SETTINGS.edgeWidth);
     gl.uniform1f(F.u.contentVig, SETTINGS.contentVignette);
+    gl.uniform1f(F.u.edgeGlow, SETTINGS.edgeGlow);
+    gl.uniform1f(F.u.glowWidth, SETTINGS.glowWidth);
+    gl.uniform1f(F.u.glowTB, SETTINGS.glowTopBottom);
+    gl.uniform3fv(F.u.glowCol, rgb(SETTINGS.glowColor));
+    gl.uniform1f(F.u.rimAmt, SETTINGS.rim);
+    gl.uniform1f(F.u.rimSpread, SETTINGS.rimSpread);
+    gl.uniform1f(F.u.edgeSoft, SETTINGS.edgeSoft);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
