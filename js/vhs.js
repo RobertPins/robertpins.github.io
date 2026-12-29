@@ -1,8 +1,27 @@
 // VHS layer helper.
-// The page itself is run through the SVG filter #vhs (see the markup at the
-// top of each page). Stills and video thumbnails should stay clean, so this
-// script draws untouched copies of them in .clean-layer, exactly on top of
-// the filtered originals, and keeps them lined up while the page scrolls.
+// 1. Moves the tape noise: the #vhs filter's noise pattern changes
+//    NOISE_FPS times a second.
+// 2. The page itself is run through the SVG filter #vhs (see the markup at
+//    the top of each page). Stills and video thumbnails should stay clean,
+//    so this script draws untouched copies of them in .clean-layer, exactly
+//    on top of the filtered originals, and keeps them lined up on scroll.
+
+(function () {
+  var NOISE_FPS = 12;   // 0 = still noise
+  var noise = document.querySelector("#vhs feTurbulence");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!noise || still || NOISE_FPS <= 0) return;
+  var seed = 1, last = 0;
+  function tick(t) {
+    if (!document.hidden && t - last >= 1000 / NOISE_FPS) {
+      last = t;
+      seed = seed % 997 + 1;
+      noise.setAttribute("seed", seed);
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
 
 (function () {
   var scroller = document.querySelector(".vhs-scroll");
