@@ -218,6 +218,13 @@ body {
 }
 body.home .vhs-scroll { overflow: hidden; }
 
+/* Phones and tablets: subpages skip the VHS filter so scrolling stays
+   smooth (the filter would re-run on every frame of scrolling). The
+   homepage doesn't scroll, so it keeps the filter. */
+@media (hover: none) and (pointer: coarse) {
+  body.page .vhs-wrap { filter: none; }
+}
+
 .clean-layer {
   position: fixed;
   inset: 0;
