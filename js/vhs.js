@@ -8,8 +8,11 @@
 
 (function () {
   var NOISE_FPS = 12;   // 0 = still noise
+  // Phones and tablets get still noise: every change re-runs the whole
+  // VHS filter, which is too much work for them to do constantly.
+  var touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
   var noise = document.querySelector("#vhs feTurbulence");
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var still = touchOnly || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!noise || still || NOISE_FPS <= 0) return;
   var seed = 1, last = 0;
   function tick(t) {

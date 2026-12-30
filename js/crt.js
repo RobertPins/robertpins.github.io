@@ -39,7 +39,10 @@
   }
   window.CRT_SETTINGS = SETTINGS;
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Still grain on phones and tablets, and for anyone who asks for less motion.
+  // (Each new grain frame makes the VHS filter re-process the whole screen.)
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
   var VERT =
     "attribute vec2 a;" +
