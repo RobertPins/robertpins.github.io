@@ -31,6 +31,14 @@
   var inner = document.querySelector(".clean-inner");
   if (!scroller || !inner) return;
 
+  // let the arrow keys and space bar scroll the page straight away
+  scroller.focus({ preventScroll: true });
+
+  // On phones and tablets the subpages skip the filter (see site.css),
+  // so the originals are already clean and no copies are needed.
+  var touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (touchOnly && document.body.classList.contains("page")) return;
+
   var pairs = [];
 
   function build() {
@@ -93,7 +101,4 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
 
   build();
-
-  // let the arrow keys and space bar scroll the page straight away
-  scroller.focus({ preventScroll: true });
 })();
