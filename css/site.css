@@ -474,8 +474,8 @@ body.page {
 
 .page-title {
   margin: clamp(56px, 10vh, 140px) 0 0;
-  font-family: "NHD XThin", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 200;
+  font-family: "Garamond", Garamond, "Times New Roman", serif;
+  font-weight: 400;
   font-size: clamp(52px, 7.5vw, 136px);
   line-height: 0.95;
   letter-spacing: -0.03em;
